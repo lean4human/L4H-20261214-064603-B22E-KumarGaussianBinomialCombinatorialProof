@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "735639512392ca3ed1fb7600d61a7e7190ce27d783aa57ea8d1d9f033bc94688",
-      "source": {
-        "revision": "fe389aa1f649dc21f4f31f727c73478b1f5fd921",
-        "path": "README.md",
-        "sha256": "37710ebd583d7edfd6c42c3fb4d4fc30fa68bf15d6df0b3ffe802b2a8d095d68",
-        "authors": [
-          "C P Anil Kumar"
-        ],
-        "locator": "Printed p. 6, paragraph after Example 1.11, asking for a purely combinatorial proof of Theorem 1.10 and equation (1.5) on p. 5.",
-        "prior_credit": "C P Anil Kumar posed the proof-method question and proved the prime-valued identity by counting finite abelian groups. Trureturing subsequently supplied a direct weight-preserving Ferrers diagram bijection and the Gaussian quotient identity in the cited fixed Lean declaration."
-      },
       "reading": {
         "en": {
           "statement": "Consider the Ferrers diagrams in a rectangle of height $n-k$ and width $k$, given by weakly decreasing row lengths padded with zeros. A decorated partition consists of a partition $\\lambda=(s=\\lambda_1\\ge\\cdots\\ge\\lambda_\\ell>0)$ of $n+1$ together with one Ferrers diagram $D_i$ for each adjacent pair $(c,d)=(\\lambda_i,\\lambda_{i+1})$, where $\\lambda_{\\ell+1}=0$. The diagram $D_i$ has at most $c-d$ rows of length at most $s-c$.\n\nExhibit a bijection sending each input diagram $B$ to a decorated partition of weight equal to its area:\n$$|B|=\\sum_{i=1}^{\\ell}\\bigl(|D_i|+(s-\\lambda_i)\\lambda_{i+1}\\bigr).$$\nHere $|D|$ is the number of cells of a diagram. The final pair $(\\lambda_\\ell,0)$ contributes its decoration and has offset zero.\n\nThe corresponding weight enumeration gives Kumar’s equation (1.5) at every prime $p$:\n$$G_p(n,k)=\\sum_{\\lambda}\\prod_{i=1}^{\\ell}p^{(s-\\lambda_i)\\lambda_{i+1}}\\,G_p(s-\\lambda_{i+1},s-\\lambda_i),$$\nwhere the sum is over the partitions just described and\n$$G_p(a,b)=\\frac{\\prod_{j=0}^{b-1}(p^{a-j}-1)}{\\prod_{j=0}^{b-1}(p^{j+1}-1)}\\qquad (0\\le b\\le a).$$\nThe quotient uses the empty product convention and is defined to be zero for $b>a$.",
@@ -35,7 +23,43 @@
           "title": "库马尔高斯二项式恒等式的纯组合证明",
           "value": "该双射逐一对应费雷尔图及其权重，从而说明每个高斯二项式因子与参数的幂从何而来，也涵盖末部件所对应的因子。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "n=k 时源图高为零，只有 [s] 且终项为 G_p(s,0)。k=0 时源图宽为零，头项为 1 的分拆只能由 n+1 个 1 组成，各因子为一。相等相邻部件给出零高装饰但仍有可能出现正偏移。仅在最后一个正部件之后的 (0,0) 尾对可统一略去。",
+        "correspondence": {
+          "conclusion": "存在一个有双向逆律的矩形图与带装饰分拆的等价，对每个源图逐点保面积，并在所有素数处给出原式（1.5）。右侧依次包含原文的每个指数、正确排列的商式参数和最后一项。",
+          "correspondence": "源图宽 k、高 n−k 是备注 1.7 中高度 k、宽度 n−k 的矩形经保面积转置后的选择。每个因子的下指标是装饰矩形宽 s−c，上指标是宽高之和 s−d。对同一分拆，各位置的独立枚举相乘，最终对全部分拆求和。",
+          "definitions": "分拆使用总和 n+1、首项 s=k+1 的有限正部件列。费雷尔图是矩形内弱递减并补零的行长列。固定分拆的装饰为各对 (c,d) 上独立的 (c−d)×(s−c) 子图，末对令 d=0。权重为格数加固定矩形偏移，总和中每项用定义 1.6 的有理数商式。",
+          "hypotheses": "n,k 取非负整数且 k≤n，因而 r=n−k≥0 且 s=k+1>0。合法相邻部件满足 0≤d≤c≤s。素性只用于原参数上的全称等式和分母非零，图形构造在给定 n,k 后已经确定。",
+          "reviewer": "site-review-9qLwPJ4MrUk-xoENe4uaMD06XMWRpk6lZMgh7X9CTmA",
+          "scope": "本题把原文的纯组合证明要求落实为具体的保权双射。论文第 15 页的群论计数给出相同的素数等式。固定 Trureturing 声明提供所需构造及正向证明。题目范围止于定理 1.10 的式（1.5），论文第 7 页 Question 1.15 的子群旗标系数问题另有其定义和量词。",
+          "source_statement": "arXiv:1912.10725v2 印刷页码第 5 页定理 1.10 和式（1.5），以及第 6 页例 1.11 后的原句 “A purely combinatorial proof of this identity is not known”。同版定义 1.6 与备注 1.7、式（1.4）分别给出商式和费雷尔图权重枚举。v1 第 2–3 页式（1.1）及紧随段落确认同一方法问题的早期表述。"
+        },
+        "dependencies": "冻结 Lean 只导入 Mathlib，保留自身的组合对象和有理数商式定义。Trureturing 的 `printedBijection`、`printedBijection_weight` 及 `result` 用作固定文献证据。由 `printedPartition` 将归纳形状与冻结的正部件列表对应，再按列表递归对应装饰纤维。有限 `finsum` 与上游的 Fintype 和具有同一索引和求和项。",
+        "domains": "自然数承载 n、k、部件、行长、面积及偏移。Fin h 索引所有环境行，Fin (w+1) 允许 0 到 w 的行长。素数 p 属于自然数，映入 ℚ 后计算商式和幂。合法部件保证自然数减法等于普通非负差。",
+        "evidence": {
+          "audit_sha256": "13561afd15a87a5e01d05cf85f261a8203a04079194db0e3a7543153e4646d1a",
+          "owner_pull_request": 1,
+          "proposal_sha256": "7e64428f9a1e5c40e6ee6edb55a5d4035320e8454014be5ed7d41d433041242f"
+        },
+        "nonvacuity": "全零行给出任意合法 n,k 的源元素。分拆 [s] 后接 n−k 个 1 并令每个装饰为空给出目标元素。n=4,k=1 时复核原文例 1.11 的两类分拆与四种总权重，含非平凡终项 G_p(2,1)。",
+        "preparer": "site-publication-fe389aa1f649dc21f4f31f727c73478b1f5fd921",
+        "reviewer": "site-review-9qLwPJ4MrUk-xoENe4uaMD06XMWRpk6lZMgh7X9CTmA",
+        "source_sha256": "37710ebd583d7edfd6c42c3fb4d4fc30fa68bf15d6df0b3ffe802b2a8d095d68",
+        "target_digest": "735639512392ca3ed1fb7600d61a7e7190ce27d783aa57ea8d1d9f033bc94688"
+      },
+      "source": {
+        "authors": [
+          "C P Anil Kumar"
+        ],
+        "locator": "Printed p. 6, paragraph after Example 1.11, asking for a purely combinatorial proof of Theorem 1.10 and equation (1.5) on p. 5.",
+        "path": "README.md",
+        "prior_credit": "C P Anil Kumar posed the proof-method question and proved the prime-valued identity by counting finite abelian groups. Trureturing subsequently supplied a direct weight-preserving Ferrers diagram bijection and the Gaussian quotient identity in the cited fixed Lean declaration.",
+        "revision": "fe389aa1f649dc21f4f31f727c73478b1f5fd921",
+        "sha256": "37710ebd583d7edfd6c42c3fb4d4fc30fa68bf15d6df0b3ffe802b2a8d095d68"
+      },
+      "state": "ready",
+      "target_digest": "735639512392ca3ed1fb7600d61a7e7190ce27d783aa57ea8d1d9f033bc94688"
     }
   }
 }
