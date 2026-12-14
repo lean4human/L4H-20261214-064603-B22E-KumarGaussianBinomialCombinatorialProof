@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "(n,k)=(0,0) 包含在 v2 定理和例 1.11 中，得到唯一空图及带空装饰的分拆 [1]。",
+      "clause": "parameters",
+      "conclusion": "对每个合法 n,k 交付同一个与 p 无关的等价和保权律，并验证所有自然素数处的一族有理数等式。",
+      "definitions": "s 是 k+1，r 是 n−k。素数 p 仍为自然数，见恒等式中进入乘积与商式的显式有理数转换。",
+      "dependencies": "上游 `printedBijection hk` 在施加素性以前已有定义。`result` 对任给素数调用同一个构造。",
+      "hypotheses": "v2 定理 1.10 明写 k,n 为非负整数。第 5 页引入原式的语境及第 15 页使用 Ω 和 1.13 的证明给出素数域。",
+      "nonvacuity": "对任意 n,k 取全零行就有源图，素数 2 是实际允许的评价点，约束允许任意大小的 n。",
+      "quantifiers": "n 与 k 先对所有自然数取值，再以 k≤n 为前提。存在双射及逐点保权先于所有素数的量化。",
+      "scope_and_credit": "v1 正整数 n 的历史表述由 v2 的非负范围更新。原文归功 Kumar，后续构造归功固定上游来源。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "h=0 时只有空函数，w=0 时每一行的唯一长度为零，两者面积均为零。",
+      "clause": "input-diagram",
+      "conclusion": "`kumarArea` 将所有行长的自然数值相加，等于费雷尔图格数。转置保持该值。",
+      "definitions": "Fin h 固定 h 行，Fin (w+1) 允许端点 w。Antitone 随行号增大使行长弱递减，补零后的编码唯一。",
+      "dependencies": "纸本备注 1.7 和式（1.4）给出左侧枚举，转置保面积。上游 `rectangleEnumerator` 通过高斯对称使用同一矩形。",
+      "hypotheses": "在输入端 h=n−k、w=k。k≤n 排除了自然数截断改变矩形高度的情况。",
+      "nonvacuity": "全零行与全满行各给出一个合法图。h,w 均为正时二者有不同面积，可观察权重差异。",
+      "quantifiers": "左侧遍历每个允许的行长函数，`∀ D` 使等价的保权条件覆盖矩形内所有费雷尔图。",
+      "scope_and_credit": "矩形图来自 Kumar 对高斯系数的图形枚举，冻结稿采用等价的转置坐标和显式补零编码。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "n=k 时只剩 [s]。k=0 时只能出现长度 n+1 的全 1 列表，这两项与例 1.11 一致。",
+      "clause": "partitions",
+      "conclusion": "这与 v2 的分拆集合逐元素一致，也可由上游 `Shape s (n−k)` 的正尾唯一恢复。",
+      "definitions": "`head?` 要求列表非空并固定首项，`sum` 管总量，`SortedGE` 管弱递减，成员正性排除零部件。",
+      "dependencies": "全部部件介于 1 与 n+1，列表长度同样至多 n+1。这给出 `finsum` 的有限索引，也解释上游 `printedFintype`。",
+      "hypotheses": "列表首项为 s>0 且弱递减，所以每个正部件都不超过 s。相邻配对允许最后另补一个零。",
+      "nonvacuity": "对于任意 k≤n，首项 s 后接 n−k 个 1 满足正性、弱递减和总和，可以实际索引装饰。",
+      "quantifiers": "右侧遍历每个首项 k+1、总和 n+1 的正整数分拆。重复出现的合法部件都保留。",
+      "scope_and_credit": "v2 第 15 页从 s 个非负部件各加 1 后取共轭得到恰好此集合。v1 的 t>1 相当于增添若干因子为一的首项 s。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "c=d 时图的高度为零，c=s 时宽度为零，均有唯一空装饰。空尾对应终端矩形。",
+      "clause": "decorations",
+      "conclusion": "固定分拆后每步装饰独立。高度加宽度为 s−d，矩形面积枚举产生该位置的 G_p(s−d,s−c)。",
+      "definitions": "依赖和的第一分量保存分拆，第二分量是按列表递归的矩形行长类型乘积，每步把首部件从 c 改为 d。",
+      "dependencies": "上游 `Decoration` 对 `Shape.last`、`Shape.next` 分别取终端图和一项乘积。经 `printedPartition` 的逆映射按尾列表递归得到同一纤维。",
+      "hypotheses": "合法列表满足 d≤c≤s，因此高度 c−d、宽度 s−c 都是精确的非负差，下一递归步继承相同条件。",
+      "nonvacuity": "每个合法分拆都能选全零装饰。c=1、d=0、s=2 时终端图有面积 0 和 1 两种选择。",
+      "quantifiers": "对每个分拆和它的每个相邻位置各选一个矩形图。重复部件出现的位置仍按列表中的次序分别配对。",
+      "scope_and_credit": "装饰是把式（1.5）的各高斯因子按备注 1.7 展开后的构造对象，Kumar 原定理的求和索引保持完整。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "余量为零时把终端图原样取回。高或宽为零时唯一空矩形的等价有明确定义。",
+      "clause": "bijection",
+      "conclusion": "逆向先取出当前装饰，再重建其尾状态并撤销当前切分。两向复合逐层恢复原值，包含依赖装饰所在的分拆。",
+      "definitions": "Lean 的 `≃` 记录 `toFun`、`invFun`、`left_inv`、`right_inv`，保存的是逐元素双向对应。",
+      "dependencies": "上游 `lastLayer`、`nextLayer` 直接给出两条逆律。`stateChain` 组合局部等价，`printedBijection` 再与列表索引等价复合。",
+      "hypotheses": "设 s=k+1、r=n−k，初始上图在 s×0 中是唯一空图。上游每步取 1≤d≤min(c,r)，余量 r−d 严格减小。",
+      "nonvacuity": "有限复算的 55 组参数中，正向和逆向分别遍历并恢复 1023 个源图和 1023 个目标对象。",
+      "quantifiers": "对每个合法 n,k 存在一个等价。等价的正向作用覆盖所有源图，逆向作用覆盖所有带装饰分拆。",
+      "scope_and_credit": "这给出了 v2 例 1.11 后询问的纯组合证明见证。双射构造的具体形式由固定 Trureturing 声明承载。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "终点 d=0 的偏移是零。c=d<s 时装饰空而偏移 (s−c)c 可为正，该步仍计入。",
+      "clause": "pointwise-weight",
+      "conclusion": "遍历各步得到源图面积等于展开后的权重总和。由逐点等式可对任意固定参数把权重转换成相同的幂。",
+      "definitions": "`kumarArea` 数格子。递归权重把本步面积、偏移 (s−c)d 与尾部权重相加，空尾分支取终端图面积。",
+      "dependencies": "上游 `rectangleChain_weight` 由空初始图及局部权重律推出。`chainWeight_cast` 说明更换索引表示仍保留同一权重。",
+      "hypotheses": "0≤d≤c≤s 保证偏移是自然数并对应矩形格数。上游状态权重的乘积项在局部切分前后守恒。",
+      "nonvacuity": "n=4、k=1 的分拆 (2,1,1,1) 有两次单位偏移和面积 0 或 1 的末项图，因此贡献权重 2 与 3。",
+      "quantifiers": "保权对已选等价下的每个源图分别成立。右侧是该图像自带的分拆上全部有限位置的和。",
+      "scope_and_credit": "逐图保面积是冻结稿选择的证明形式，偏移逐项对应 Kumar 式（1.5）中 p 的指数。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "分拆只有 [s] 时也有一次配对，终端装饰是 s×0 空图，因子等于 G_p(s,0)=1。",
+      "clause": "terminal-pair",
+      "conclusion": "产品中的 `tail ++ [0]` 保证最后因子为 p⁰ G_p(s,s−c)。原文其后各对均为 (0,0)，因子为 G_p(s,s)=1。",
+      "definitions": "`KumarDecorations s c []` 是 `KumarRows c (s-c)`。空尾的权重公式直接取这张图的格数。",
+      "dependencies": "上游 `lastLayer` 保留完整终图，`adjacentProduct` 在空尾仍取 `factor c 0`，并由 `adjacentProduct_eq_zip` 对到冻结索引。",
+      "hypotheses": "非空性来自首项要求，末正部件由成员正性保证 c>0。零延拓用来形成配对，分拆列表仍全由正部件组成。",
+      "nonvacuity": "原文例 1.11 中 n=4、k=1 的两个分拆都以 1 结束，最后因子 G_p(2,1)=1+p。",
+      "quantifiers": "对每个合法分拆，最后一个正部件 c 与第一个补零配一次。这一对始终在有效位置范围内。",
+      "scope_and_credit": "Kumar v2 第 5 页明确 i>ℓ 时部件为零。冻结的最后配对按这一约定保留所有可能影响值的因子。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "b=0 的两个空乘积均为一，包括 a=b=0。b>a 时取零，与原文的延拓约定一致。",
+      "clause": "gaussian-quotient",
+      "conclusion": "固定稿用有理数商式实现作者的定义 1.6。等式中所有有效因子有 b=s−c≤s−d=a。",
+      "definitions": "`Finset.range b` 的索引为 0 到 b−1，给出分子 p^(a−i)−1 与分母 p^(i+1)−1，因子以升降互反的次序书写，可由乘法交换律对齐。",
+      "dependencies": "上游 `paperBinomial` 使用同一索引与零分支。`evaluate_gauss_eq_paperBinomial` 以 p>1 消去非零分母。",
+      "hypotheses": "b≤a 时以有理数取商，i<b 保证 a−i≥1。p≥2 使每项分母为正，除法有通常含义。",
+      "nonvacuity": "取 p=2、a=2、b=1 得 3，说明分母有定义且该因子在实际末项可有非单位值。",
+      "quantifiers": "商式对任意自然数参数 a,b 有定义，出现在题目等式时 p 由全称自然素数给出。",
+      "scope_and_credit": "商式与两个边界约定来自 Kumar v2 定义 1.6。在有理数里求值保留原文的数值意义。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "n=k、k=0 含 n=k=0 时两边均为一。相等邻项的正偏移在乘积中保留，零延拓的余因子均为一。",
+      "clause": "prime-identity",
+      "conclusion": "面积枚举给出左端 G_p(n,k)，保权双射传递枚举，固定分拆的装饰乘积给出右端，参数顺序和指数同式（1.5）。",
+      "definitions": "右端 `finsum` 以合法分拆为索引，把整个部件列表与附零的尾列表对齐并相乘，给出每个 (c,d) 的 p 幂和商式。",
+      "dependencies": "上游 `equation15_polynomial` 以保权等价换元并分解依赖和，最后经多项式求值和有理数商式引理完成任意素数实例。",
+      "hypotheses": "每个分拆长度有限、每个部件有界，故求和确为有限。p 为素数确保所有使用的商式分母非零。",
+      "nonvacuity": "n=4、k=1 时两边为 1+p+p²+p³。对 2、3、5、7 得 15、40、156、400，有限复算共比较 220 个参数与素数组合。",
+      "quantifiers": "先取 n,k 并构造一个外层等价，再对任意 p:ℕ 满足 `Nat.Prime p` 证明同一形式的等式。",
+      "scope_and_credit": "Kumar 第 15 页用定理 Ω 和 1.13 证明原式的数值等式。固定先前解答提供同一范围的纯组合证据及其素数求值。",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "7e64428f9a1e5c40e6ee6edb55a5d4035320e8454014be5ed7d41d433041242f",
+  "repository": "lean4human/L4H-20261214-064603-B22E-KumarGaussianBinomialCombinatorialProof",
+  "reviewer_operation": "site-review-9qLwPJ4MrUk-xoENe4uaMD06XMWRpk6lZMgh7X9CTmA",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "原文核对从 v2 第 5 页定理 1.10 和式（1.5）起，追到第 3 页定义 1.6、备注 1.7 与第 4 页式（1.4），再对读第 6 页例 1.11 后的原话 “A purely combinatorial proof of this identity is not known and the proof given in this article is based on counting certain set of finite abelian groups in two different ways.” 第 15 页合用第 6 页定理 Ω 与第 7 页定理 1.13，以 s=k+1、r=n−k、t=1 处理全部 k≤n 和素数 p。把补到 s 项的分拆各部加 1 再取共轭，得到逐个首项为 s、总量为 n+1 的正分拆。v1 第 2–3 页式（1.1）及同一提问段落确立较早归属。v2 的零延拓在最后一个正部件之后先形成有效的 (c,0)，其后每对 (0,0) 的因子为 G_p(s,s)=1，故冻结有限乘积与原式一致。装饰类型与权重由原式各因子及备注 1.7 的矩形枚举导出，逆律由等价类型表达。原文的群论路线与冻结稿要求的组合见证均有上述文献依据。第 7 页 Question 1.15 另问两族计数多项式的系数。",
+  "source_digest": "37710ebd583d7edfd6c42c3fb4d4fc30fa68bf15d6df0b3ffe802b2a8d095d68",
+  "target_id": "proposition"
+}
