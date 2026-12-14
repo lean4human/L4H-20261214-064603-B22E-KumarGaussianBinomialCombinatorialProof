@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n,k\\in\\mathbb{N}$ satisfy $k\\le n$ and set $s=k+1$. In the Gaussian quotient identity, $p\\in\\mathbb{N}$ is prime and the quotients are evaluated in $\\mathbb{Q}$.",
+      "id": "parameters",
+      "lean_fragment": "  ∀ n k : ℕ, k ≤ n →\n    ∃ e : KumarRows (n - k) k ≃ KumarDecorated n k,\n      (∀ D, kumarArea D = kumarDecorationWeight (k + 1) (k + 1)\n        (e D).1.val.tail (e D).2) ∧\n      (∀ p : ℕ, Nat.Prime p →\n        kumarGaussian (p : ℚ) n k =\n          finsum (fun part : KumarPartition n k =>\n            (part.val.zipWith (fun c d =>\n              (p : ℚ) ^ ((k + 1 - c) * d) *\n                kumarGaussian (p : ℚ) (k + 1 - d) (k + 1 - c))\n              (part.val.tail ++ [0])).prod))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Consider the Ferrers diagrams in a rectangle of height $n-k$ and width $k$, given by weakly decreasing row lengths padded with zeros.",
+      "id": "input-diagram",
+      "lean_fragment": "abbrev KumarRows (h w : ℕ) := {r : Fin h → Fin (w + 1) // Antitone r}\n\ndef kumarArea {h w : ℕ} (D : KumarRows h w) : ℕ :=\n  Finset.univ.sum (fun i : Fin h => (D.val i).val)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A decorated partition consists of a partition $\\lambda=(s=\\lambda_1\\ge\\cdots\\ge\\lambda_\\ell>0)$ of $n+1$",
+      "id": "partitions",
+      "lean_fragment": "abbrev KumarPartition (n k : ℕ) :=\n  {parts : List ℕ // parts.head? = some (k + 1) ∧ parts.sum = n + 1 ∧\n    parts.SortedGE ∧ ∀ d ∈ parts, 0 < d}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "one Ferrers diagram $D_i$ for each adjacent pair $(c,d)=(\\lambda_i,\\lambda_{i+1})$, where $\\lambda_{\\ell+1}=0$. The diagram $D_i$ has at most $c-d$ rows of length at most $s-c$.",
+      "id": "decorations",
+      "lean_fragment": "def KumarDecorations (s : ℕ) : ℕ → List ℕ → Type\n  | c, [] => KumarRows c (s - c)\n  | c, d :: tail => KumarRows (c - d) (s - c) × KumarDecorations s d tail\n\nabbrev KumarDecorated (n k : ℕ) :=\n  Σ part : KumarPartition n k, KumarDecorations (k + 1) (k + 1) part.val.tail",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Exhibit a bijection sending each input diagram $B$ to a decorated partition of weight equal to its area:",
+      "id": "bijection",
+      "lean_fragment": "  ∀ n k : ℕ, k ≤ n →\n    ∃ e : KumarRows (n - k) k ≃ KumarDecorated n k,\n      (∀ D, kumarArea D = kumarDecorationWeight (k + 1) (k + 1)\n        (e D).1.val.tail (e D).2) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$|B|=\\sum_{i=1}^{\\ell}\\bigl(|D_i|+(s-\\lambda_i)\\lambda_{i+1}\\bigr).$$\nHere $|D|$ is the number of cells of a diagram.",
+      "id": "pointwise-weight",
+      "lean_fragment": "def kumarDecorationWeight (s : ℕ) :\n    (c : ℕ) → (tail : List ℕ) → KumarDecorations s c tail → ℕ\n  | _, [], D => kumarArea D\n  | c, d :: tail, D => (s - c) * d + kumarArea D.1 + kumarDecorationWeight s d tail D.2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The final pair $(\\lambda_\\ell,0)$ contributes its decoration and has offset zero.",
+      "id": "terminal-pair",
+      "lean_fragment": "def KumarDecorations (s : ℕ) : ℕ → List ℕ → Type\n  | c, [] => KumarRows c (s - c)\n  | c, d :: tail => KumarRows (c - d) (s - c) × KumarDecorations s d tail\n\nabbrev KumarDecorated (n k : ℕ) :=\n  Σ part : KumarPartition n k, KumarDecorations (k + 1) (k + 1) part.val.tail\n\n/-- Sum the areas and the offsets. The offset is zero at the terminal pair. -/\ndef kumarDecorationWeight (s : ℕ) :\n    (c : ℕ) → (tail : List ℕ) → KumarDecorations s c tail → ℕ\n  | _, [], D => kumarArea D\n  | c, d :: tail, D => (s - c) * d + kumarArea D.1 + kumarDecorationWeight s d tail D.2",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "$$G_p(a,b)=\\frac{\\prod_{j=0}^{b-1}(p^{a-j}-1)}{\\prod_{j=0}^{b-1}(p^{j+1}-1)}\\qquad (0\\le b\\le a).$$\nThe quotient uses the empty product convention and is defined to be zero for $b>a$.",
+      "id": "gaussian-quotient",
+      "lean_fragment": "def kumarGaussian (q : ℚ) (a b : ℕ) : ℚ :=\n  if b ≤ a then\n    (Finset.prod (Finset.range b) (fun i => q ^ (a - i) - 1)) /\n      (Finset.prod (Finset.range b) (fun i => q ^ (i + 1) - 1))\n  else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The corresponding weight enumeration gives Kumar’s equation (1.5) at every prime $p$:\n$$G_p(n,k)=\\sum_{\\lambda}\\prod_{i=1}^{\\ell}p^{(s-\\lambda_i)\\lambda_{i+1}}\\,G_p(s-\\lambda_{i+1},s-\\lambda_i),$$\nwhere the sum is over the partitions just described and",
+      "id": "prime-identity",
+      "lean_fragment": "      (∀ p : ℕ, Nat.Prime p →\n        kumarGaussian (p : ℚ) n k =\n          finsum (fun part : KumarPartition n k =>\n            (part.val.zipWith (fun c d =>\n              (p : ℚ) ^ ((k + 1 - c) * d) *\n                kumarGaussian (p : ℚ) (k + 1 - d) (k + 1 - c))\n              (part.val.tail ++ [0])).prod))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-fe389aa1f649dc21f4f31f727c73478b1f5fd921",
+  "reading": {
+    "en": {
+      "contribution": "Match each diagram in the source rectangle to a partition equipped with independent rectangular decorations. The inverse reconstructs the diagram, and area preservation accounts for each exponent and Gaussian factor through the last part. The same bijection yields the stated quotient identity at every prime.",
+      "credit": "C P Anil Kumar recorded the proof-method question in arXiv v1 and stated its partition form in v2, Theorem 1.10. His proof on printed page 15 counts finite-index subgroups by the type of their finite abelian quotients. The cited Trureturing declaration supplies the later Ferrers-diagram proof.",
+      "motivation": "Kumar’s Theorem 1.10 gives the same weighted total in two forms. The question after Example 1.11 asks for a direct combinatorial proof. Ferrers diagrams and their areas give a way to see the equality one object at a time.",
+      "statement": "Consider the Ferrers diagrams in a rectangle of height $n-k$ and width $k$, given by weakly decreasing row lengths padded with zeros. A decorated partition consists of a partition $\\lambda=(s=\\lambda_1\\ge\\cdots\\ge\\lambda_\\ell>0)$ of $n+1$ together with one Ferrers diagram $D_i$ for each adjacent pair $(c,d)=(\\lambda_i,\\lambda_{i+1})$, where $\\lambda_{\\ell+1}=0$. The diagram $D_i$ has at most $c-d$ rows of length at most $s-c$.\n\nExhibit a bijection sending each input diagram $B$ to a decorated partition of weight equal to its area:\n$$|B|=\\sum_{i=1}^{\\ell}\\bigl(|D_i|+(s-\\lambda_i)\\lambda_{i+1}\\bigr).$$\nHere $|D|$ is the number of cells of a diagram. The final pair $(\\lambda_\\ell,0)$ contributes its decoration and has offset zero.\n\nThe corresponding weight enumeration gives Kumar’s equation (1.5) at every prime $p$:\n$$G_p(n,k)=\\sum_{\\lambda}\\prod_{i=1}^{\\ell}p^{(s-\\lambda_i)\\lambda_{i+1}}\\,G_p(s-\\lambda_{i+1},s-\\lambda_i),$$\nwhere the sum is over the partitions just described and\n$$G_p(a,b)=\\frac{\\prod_{j=0}^{b-1}(p^{a-j}-1)}{\\prod_{j=0}^{b-1}(p^{j+1}-1)}\\qquad (0\\le b\\le a).$$\nThe quotient uses the empty product convention and is defined to be zero for $b>a$.",
+      "title": "A purely combinatorial proof of Kumar’s Gaussian binomial identity"
+    },
+    "zh": {
+      "contribution": "构造源矩形费雷尔图与带矩形装饰的分拆之间的双射，并从装饰重建原图。保权等式解释每一个参数幂和高斯因子，包括最后一个正部件的因子。同一双射给出全体素数处的商式等式。",
+      "credit": "C P Anil Kumar 在 arXiv 初版记录这一证明方法问题，在 v2 定理 1.10 给出分拆索引式，并在印刷页码第 15 页按有限阿贝尔商群的类型计数有限指数子群。所引 Trureturing 固定声明给出了后来的费雷尔图双射证明。",
+      "motivation": "库马尔在定理 1.10 中把同一个加权计数写成两种形式，并在例 1.11 后提出寻求纯组合证明。用费雷尔图及其面积，可以逐个对象解释这条等式。",
+      "statement": "考虑高为 $n-k$、宽为 $k$ 的矩形内的费雷尔图。各行长度弱递减，缺少的行用零补齐。带装饰的分拆由 $n+1$ 的一个分拆 $\\lambda=(s=\\lambda_1\\ge\\cdots\\ge\\lambda_\\ell>0)$ 和每对相邻部件 $(c,d)=(\\lambda_i,\\lambda_{i+1})$ 所配的一个费雷尔图 $D_i$ 组成。约定 $\\lambda_{\\ell+1}=0$。图 $D_i$ 最多有 $c-d$ 行，每行长度最多为 $s-c$。\n\n构造一个双射，使输入图 $B$ 的面积等于其对应的带装饰分拆的权重。\n$$|B|=\\sum_{i=1}^{\\ell}\\bigl(|D_i|+(s-\\lambda_i)\\lambda_{i+1}\\bigr).$$\n其中 $|D|$ 表示图的格子数。最后一对 $(\\lambda_\\ell,0)$ 所配的图也计入权重，该对的偏移量为零。\n\n由此按权重计数，在每个素数 $p$ 处得到库马尔的等式（1.5）。\n$$G_p(n,k)=\\sum_{\\lambda}\\prod_{i=1}^{\\ell}p^{(s-\\lambda_i)\\lambda_{i+1}}\\,G_p(s-\\lambda_{i+1},s-\\lambda_i),$$\n其中求和遍及上述分拆，且\n$$G_p(a,b)=\\frac{\\prod_{j=0}^{b-1}(p^{a-j}-1)}{\\prod_{j=0}^{b-1}(p^{j+1}-1)}\\qquad (0\\le b\\le a).$$\n空乘积取一。当 $b>a$ 时，约定商式的值为零。",
+      "title": "库马尔高斯二项式恒等式的纯组合证明"
+    }
+  },
+  "repository": "lean4human/L4H-20261214-064603-B22E-KumarGaussianBinomialCombinatorialProof",
+  "review_scope": {
+    "boundary_cases": "n=k 时源图高为零，只有 [s] 且终项为 G_p(s,0)。k=0 时源图宽为零，头项为 1 的分拆只能由 n+1 个 1 组成，各因子为一。相等相邻部件给出零高装饰但仍有可能出现正偏移。仅在最后一个正部件之后的 (0,0) 尾对可统一略去。",
+    "correspondence": {
+      "conclusion": "存在一个有双向逆律的矩形图与带装饰分拆的等价，对每个源图逐点保面积，并在所有素数处给出原式（1.5）。右侧依次包含原文的每个指数、正确排列的商式参数和最后一项。",
+      "correspondence": "源图宽 k、高 n−k 是备注 1.7 中高度 k、宽度 n−k 的矩形经保面积转置后的选择。每个因子的下指标是装饰矩形宽 s−c，上指标是宽高之和 s−d。对同一分拆，各位置的独立枚举相乘，最终对全部分拆求和。",
+      "definitions": "分拆使用总和 n+1、首项 s=k+1 的有限正部件列。费雷尔图是矩形内弱递减并补零的行长列。固定分拆的装饰为各对 (c,d) 上独立的 (c−d)×(s−c) 子图，末对令 d=0。权重为格数加固定矩形偏移，总和中每项用定义 1.6 的有理数商式。",
+      "hypotheses": "n,k 取非负整数且 k≤n，因而 r=n−k≥0 且 s=k+1>0。合法相邻部件满足 0≤d≤c≤s。素性只用于原参数上的全称等式和分母非零，图形构造在给定 n,k 后已经确定。",
+      "reviewer": "site-review-9qLwPJ4MrUk-xoENe4uaMD06XMWRpk6lZMgh7X9CTmA",
+      "scope": "本题把原文的纯组合证明要求落实为具体的保权双射。论文第 15 页的群论计数给出相同的素数等式。固定 Trureturing 声明提供所需构造及正向证明。题目范围止于定理 1.10 的式（1.5），论文第 7 页 Question 1.15 的子群旗标系数问题另有其定义和量词。",
+      "source_statement": "arXiv:1912.10725v2 印刷页码第 5 页定理 1.10 和式（1.5），以及第 6 页例 1.11 后的原句 “A purely combinatorial proof of this identity is not known”。同版定义 1.6 与备注 1.7、式（1.4）分别给出商式和费雷尔图权重枚举。v1 第 2–3 页式（1.1）及紧随段落确认同一方法问题的早期表述。"
+    },
+    "dependencies": "冻结 Lean 只导入 Mathlib，保留自身的组合对象和有理数商式定义。Trureturing 的 `printedBijection`、`printedBijection_weight` 及 `result` 用作固定文献证据。由 `printedPartition` 将归纳形状与冻结的正部件列表对应，再按列表递归对应装饰纤维。有限 `finsum` 与上游的 Fintype 和具有同一索引和求和项。",
+    "domains": "自然数承载 n、k、部件、行长、面积及偏移。Fin h 索引所有环境行，Fin (w+1) 允许 0 到 w 的行长。素数 p 属于自然数，映入 ℚ 后计算商式和幂。合法部件保证自然数减法等于普通非负差。",
+    "nonvacuity": "全零行给出任意合法 n,k 的源元素。分拆 [s] 后接 n−k 个 1 并令每个装饰为空给出目标元素。n=4,k=1 时复核原文例 1.11 的两类分拆与四种总权重，含非平凡终项 G_p(2,1)。",
+    "preparer": "site-publication-fe389aa1f649dc21f4f31f727c73478b1f5fd921",
+    "reviewer": "site-review-9qLwPJ4MrUk-xoENe4uaMD06XMWRpk6lZMgh7X9CTmA",
+    "source_sha256": "37710ebd583d7edfd6c42c3fb4d4fc30fa68bf15d6df0b3ffe802b2a8d095d68",
+    "target_digest": "735639512392ca3ed1fb7600d61a7e7190ce27d783aa57ea8d1d9f033bc94688"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "C P Anil Kumar"
+    ],
+    "locator": "Printed p. 6, paragraph after Example 1.11, asking for a purely combinatorial proof of Theorem 1.10 and equation (1.5) on p. 5.",
+    "path": "README.md",
+    "prior_credit": "C P Anil Kumar posed the proof-method question and proved the prime-valued identity by counting finite abelian groups. Trureturing subsequently supplied a direct weight-preserving Ferrers diagram bijection and the Gaussian quotient identity in the cited fixed Lean declaration.",
+    "revision": "fe389aa1f649dc21f4f31f727c73478b1f5fd921",
+    "sha256": "37710ebd583d7edfd6c42c3fb4d4fc30fa68bf15d6df0b3ffe802b2a8d095d68"
+  },
+  "source_digest": "37710ebd583d7edfd6c42c3fb4d4fc30fa68bf15d6df0b3ffe802b2a8d095d68",
+  "sources": {
+    "README.md": {
+      "sha256": "37710ebd583d7edfd6c42c3fb4d4fc30fa68bf15d6df0b3ffe802b2a8d095d68"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\n/-- Weakly decreasing row lengths with all ambient zero rows retained. -/\nabbrev KumarRows (h w : ℕ) := {r : Fin h → Fin (w + 1) // Antitone r}\n\ndef kumarArea {h w : ℕ} (D : KumarRows h w) : ℕ :=\n  Finset.univ.sum (fun i : Fin h => (D.val i).val)\n\n/-- Partitions of n + 1 into positive parts, with first part k + 1. -/\nabbrev KumarPartition (n k : ℕ) :=\n  {parts : List ℕ // parts.head? = some (k + 1) ∧ parts.sum = n + 1 ∧\n    parts.SortedGE ∧ ∀ d ∈ parts, 0 < d}\n\n/-- The last part is paired with zero and has a rectangle of height c. -/\ndef KumarDecorations (s : ℕ) : ℕ → List ℕ → Type\n  | c, [] => KumarRows c (s - c)\n  | c, d :: tail => KumarRows (c - d) (s - c) × KumarDecorations s d tail\n\nabbrev KumarDecorated (n k : ℕ) :=\n  Σ part : KumarPartition n k, KumarDecorations (k + 1) (k + 1) part.val.tail\n\n/-- Sum the areas and the offsets. The offset is zero at the terminal pair. -/\ndef kumarDecorationWeight (s : ℕ) :\n    (c : ℕ) → (tail : List ℕ) → KumarDecorations s c tail → ℕ\n  | _, [], D => kumarArea D\n  | c, d :: tail, D => (s - c) * d + kumarArea D.1 + kumarDecorationWeight s d tail D.2\n\n/-- The Gaussian quotient of Definition 1.6. -/\ndef kumarGaussian (q : ℚ) (a b : ℕ) : ℚ :=\n  if b ≤ a then\n    (Finset.prod (Finset.range b) (fun i => q ^ (a - i) - 1)) /\n      (Finset.prod (Finset.range b) (fun i => q ^ (i + 1) - 1))\n  else 0\n\n/-- A weight-preserving bijection for Kumar's equation and its evaluation at primes. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n k : ℕ, k ≤ n →\n    ∃ e : KumarRows (n - k) k ≃ KumarDecorated n k,\n      (∀ D, kumarArea D = kumarDecorationWeight (k + 1) (k + 1)\n        (e D).1.val.tail (e D).2) ∧\n      (∀ p : ℕ, Nat.Prime p →\n        kumarGaussian (p : ℚ) n k =\n          finsum (fun part : KumarPartition n k =>\n            (part.val.zipWith (fun c d =>\n              (p : ℚ) ^ ((k + 1 - c) * d) *\n                kumarGaussian (p : ℚ) (k + 1 - d) (k + 1 - c))\n              (part.val.tail ++ [0])).prod))\n",
+    "state": "preparing",
+    "target_digest": "735639512392ca3ed1fb7600d61a7e7190ce27d783aa57ea8d1d9f033bc94688"
+  },
+  "target_id": "proposition"
+}
