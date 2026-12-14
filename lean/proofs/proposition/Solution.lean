@@ -3,7 +3,7 @@ import Target
 import D5.S3.Combinatorics.Partitions.KumarEquationOneFive
 
 open D5.S3.Combinatorics.Partitions.KumarEquationOneFive
-  (Shape Decoration PrintedDecorated area paperBinomial printedPartition printedWeight
+  (Shape CutIndex Decoration PrintedDecorated area paperBinomial printedPartition printedWeight
     printedFintype result)
 
 -- The recursive equations underlying the printed projections.
@@ -36,13 +36,32 @@ theorem B22E.shapeFibre_weight (s : ℕ) {c r : ℕ} (shape : Shape c r) :
         kumarDecorationWeight s d.val (B22E.shapeTail tail) (B22E.shapeFibre s tail D)
     exact congrArg (fun w => (s - c) * d.val + kumarArea A + w) (ih D)
 
+theorem B22E.shapeTail_eq_of_equations {c r : ℕ} (shape : Shape c r)
+    (parts : {c r : ℕ} → Shape c r → List ℕ)
+    (last_eq : ∀ c, parts (.last c) = [])
+    (next_eq : ∀ {c r : ℕ} (d : CutIndex c r) (tail : Shape d.val (r - d.val)),
+      parts (.next d tail) = d.val :: parts tail) :
+    B22E.shapeTail shape = parts shape := by
+  induction shape with
+  | last c =>
+    rw [B22E.shapeTail, last_eq]
+  | next d tail ih =>
+    rw [B22E.shapeTail, next_eq, ih]
+
 theorem B22E.printedTail {n k : ℕ} (hk : k ≤ n) (part : KumarPartition n k) :
     B22E.shapeTail ((printedPartition hk).symm part) = part.val.tail := by
   let shape := (printedPartition hk).symm part
   calc
     B22E.shapeTail shape = ((printedPartition hk) shape).val.tail := by
-      unfold printedPartition
-      rfl
+      -- Reduce the forward equivalence and the tail of its leading cons.
+      conv =>
+        rhs
+        whnf
+      apply B22E.shapeTail_eq_of_equations shape
+      · intro c
+        rfl
+      · intro c r d tail
+        rfl
     _ = part.val.tail :=
       congrArg (fun q : KumarPartition n k => q.val.tail)
         ((printedPartition hk).apply_symm_apply part)
@@ -60,6 +79,23 @@ def B22E.printedFibre {n k : ℕ} (hk : k ≤ n) (part : KumarPartition n k) :
   (B22E.shapeFibre (k + 1) ((printedPartition hk).symm part)).trans
     (Equiv.cast (congrArg (KumarDecorations (k + 1) (k + 1)) (B22E.printedTail hk part)))
 
+theorem B22E.shapeWeight_eq_of_equations (s : ℕ) {c r : ℕ}
+    (shape : Shape c r) (D : Decoration s shape)
+    (weight : {c r : ℕ} → (shape : Shape c r) → Decoration s shape → ℕ)
+    (last_eq : ∀ c (A : Decoration s (.last c)), weight (.last c) A = area A)
+    (next_eq : ∀ {c r : ℕ} (d : CutIndex c r) (tail : Shape d.val (r - d.val))
+      (E : Decoration s (.next d tail)),
+      weight (.next d tail) E = (s - c) * d.val + area E.1 + weight tail E.2) :
+    weight shape D = B22E.shapeWeight (s := s) shape D := by
+  revert D
+  induction shape with
+  | last c =>
+    intro A
+    rw [last_eq, B22E.shapeWeight]
+  | next d tail ih =>
+    intro E
+    rw [next_eq, B22E.shapeWeight, ih]
+
 theorem B22E.printedFibre_weight {n k : ℕ} (hk : k ≤ n) (part : KumarPartition n k)
     (D : Decoration (k + 1) ((printedPartition hk).symm part)) :
     printedWeight (⟨part, D⟩ : PrintedDecorated hk) =
@@ -68,8 +104,16 @@ theorem B22E.printedFibre_weight {n k : ℕ} (hk : k ≤ n) (part : KumarPartiti
   calc
     printedWeight (⟨part, D⟩ : PrintedDecorated hk) =
         B22E.shapeWeight (s := k + 1) shape D := by
-      unfold printedWeight
-      rfl
+      -- Expose the weight function at the shape indexed by this pair.
+      conv =>
+        lhs
+        unfold printedWeight
+        dsimp only
+      apply B22E.shapeWeight_eq_of_equations (k + 1) shape D
+      · intro c A
+        rfl
+      · intro c r d tail E
+        rfl
     _ = kumarDecorationWeight (k + 1) (k + 1) (B22E.shapeTail shape)
           (B22E.shapeFibre (k + 1) shape D) := B22E.shapeFibre_weight (k + 1) shape D
     _ = _ := (B22E.weight_cast (B22E.printedTail hk part)
