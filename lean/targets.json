@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261214-064603-B22E-KumarGaussianBinomialCombinatorialProof",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "735639512392ca3ed1fb7600d61a7e7190ce27d783aa57ea8d1d9f033bc94688",
+      "source": {
+        "revision": "f14a6b3ae6ec95589f17cf1f10831c513a3cd1af",
+        "path": "README.md",
+        "sha256": "11ae643eae52d0b0e8ab8a95fd44f553e2bbd4e8c3a9f5d9bded0942c690685a",
+        "authors": [
+          "C P Anil Kumar"
+        ],
+        "locator": "Printed p. 6, paragraph after Example 1.11, asking for a purely combinatorial proof of Theorem 1.10 and equation (1.5) on p. 5.",
+        "prior_credit": "C P Anil Kumar posed the proof-method question and proved the prime-valued identity by counting finite abelian groups. Trureturing subsequently supplied a direct weight-preserving Ferrers diagram bijection and the Gaussian quotient identity in the cited fixed Lean declaration."
+      },
+      "reading": {
+        "en": {
+          "statement": "Consider the Ferrers diagrams in a rectangle of height $n-k$ and width $k$, given by weakly decreasing row lengths padded with zeros. A decorated partition consists of a partition $\\lambda=(s=\\lambda_1\\ge\\cdots\\ge\\lambda_\\ell>0)$ of $n+1$ together with one Ferrers diagram $D_i$ for each adjacent pair $(c,d)=(\\lambda_i,\\lambda_{i+1})$, where $\\lambda_{\\ell+1}=0$. The diagram $D_i$ has at most $c-d$ rows of length at most $s-c$.\n\nExhibit a bijection sending each input diagram $B$ to a decorated partition of weight equal to its area:\n$$|B|=\\sum_{i=1}^{\\ell}\\bigl(|D_i|+(s-\\lambda_i)\\lambda_{i+1}\\bigr).$$\nHere $|D|$ is the number of cells of a diagram. The final pair $(\\lambda_\\ell,0)$ contributes its decoration and has offset zero.\n\nThe corresponding weight enumeration gives Kumar’s equation (1.5) at every prime $p$:\n$$G_p(n,k)=\\sum_{\\lambda}\\prod_{i=1}^{\\ell}p^{(s-\\lambda_i)\\lambda_{i+1}}\\,G_p(s-\\lambda_{i+1},s-\\lambda_i),$$\nwhere the sum is over the partitions just described and\n$$G_p(a,b)=\\frac{\\prod_{j=0}^{b-1}(p^{a-j}-1)}{\\prod_{j=0}^{b-1}(p^{j+1}-1)}\\qquad (0\\le b\\le a).$$\nThe quotient uses the empty product convention and is defined to be zero for $b>a$.",
+          "title": "A purely combinatorial proof of Kumar’s Gaussian binomial identity",
+          "value": "The bijection explains each Gaussian factor and each power of the parameter by matching individual diagrams and their weights, including the factor from the last part."
+        },
+        "zh": {
+          "statement": "考虑高为 $n-k$、宽为 $k$ 的矩形内的费雷尔图。各行长度弱递减，缺少的行用零补齐。带装饰的分拆由 $n+1$ 的一个分拆 $\\lambda=(s=\\lambda_1\\ge\\cdots\\ge\\lambda_\\ell>0)$ 和每对相邻部件 $(c,d)=(\\lambda_i,\\lambda_{i+1})$ 所配的一个费雷尔图 $D_i$ 组成。约定 $\\lambda_{\\ell+1}=0$。图 $D_i$ 最多有 $c-d$ 行，每行长度最多为 $s-c$。\n\n构造一个双射，使输入图 $B$ 的面积等于其对应的带装饰分拆的权重。\n$$|B|=\\sum_{i=1}^{\\ell}\\bigl(|D_i|+(s-\\lambda_i)\\lambda_{i+1}\\bigr).$$\n其中 $|D|$ 表示图的格子数。最后一对 $(\\lambda_\\ell,0)$ 所配的图也计入权重，该对的偏移量为零。\n\n由此按权重计数，在每个素数 $p$ 处得到库马尔的等式（1.5）。\n$$G_p(n,k)=\\sum_{\\lambda}\\prod_{i=1}^{\\ell}p^{(s-\\lambda_i)\\lambda_{i+1}}\\,G_p(s-\\lambda_{i+1},s-\\lambda_i),$$\n其中求和遍及上述分拆，且\n$$G_p(a,b)=\\frac{\\prod_{j=0}^{b-1}(p^{a-j}-1)}{\\prod_{j=0}^{b-1}(p^{j+1}-1)}\\qquad (0\\le b\\le a).$$\n空乘积取一。当 $b>a$ 时，约定商式的值为零。",
+          "title": "库马尔高斯二项式恒等式的纯组合证明",
+          "value": "该双射逐一对应费雷尔图及其权重，从而说明每个高斯二项式因子与参数的幂从何而来，也涵盖末部件所对应的因子。"
+        }
+      }
+    }
+  }
 }
